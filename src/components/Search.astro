@@ -22,7 +22,7 @@
 <script>
   import { url } from '../lib/paths';
 
-  type Hit = { id: string; title: string; excerpt: string; date: string };
+  type Hit = { id: string; title: string; excerpt: string; date: string; href: string | null };
 
   const overlay = document.querySelector<HTMLElement>('[data-search]');
   const input = document.querySelector<HTMLInputElement>('[data-search-input]');
@@ -76,7 +76,7 @@
     results.innerHTML = hits
       .map(
         (p) =>
-          `<li><a href="${url(`posts/${p.id}/`)}"><span class="t">${escapeHtml(p.title)}</span><span class="e">${escapeHtml(p.excerpt)}</span></a></li>`,
+          `<li><a href="${p.href ?? url(`posts/${p.id}/`)}"${p.href ? ' target="_blank" rel="noopener noreferrer"' : ''}><span class="t">${escapeHtml(p.title)}</span><span class="e">${escapeHtml(p.excerpt)}</span></a></li>`,
       )
       .join('');
   }

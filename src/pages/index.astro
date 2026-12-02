@@ -35,14 +35,21 @@ const lastUpdated = formatDate(new Date());
       {
         posts.map((p) => {
           const cover = postCover(p.id, p.data.cover);
+          const href = p.data.href ?? url(`posts/${p.id}/`);
+          const external = Boolean(p.data.href);
           return (
-            <a class="card" href={url(`posts/${p.id}/`)}>
+            <a
+              class="card"
+              href={href}
+              target={external ? '_blank' : undefined}
+              rel={external ? 'noopener noreferrer' : undefined}
+            >
               <div class="thumb">
                 {cover ? <img src={cover} alt="" /> : <div class="fallback" />}
                 <div class="shade" />
                 <span class="date mono">{formatDate(p.data.date)}</span>
                 <h3 class="display">{p.data.title}</h3>
-                <span class="time mono">{readingMinutes(p.body)} мин</span>
+                <span class="time mono">{external ? 'демо' : `${readingMinutes(p.body)} мин`}</span>
               </div>
             </a>
           );

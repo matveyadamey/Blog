@@ -11,6 +11,7 @@ export const GET: APIRoute = async () => {
     title: p.data.title,
     excerpt: p.data.excerpt ?? '',
     date: p.data.date.toISOString(),
+    href: p.data.href ?? null,
   }));
 
   return new Response(JSON.stringify(payload), {

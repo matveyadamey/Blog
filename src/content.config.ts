@@ -9,6 +9,7 @@ const posts = defineCollection({
     excerpt: z.string().optional(),
     // Имя файла в public/images/posts/<slug>/ или абсолютный путь /images/...
     cover: z.string().optional(),
+    href: z.string().url().optional(),
     draft: z.boolean().default(false),
   }),
 });
