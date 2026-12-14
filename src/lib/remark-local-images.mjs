@@ -25,6 +25,6 @@ export function remarkLocalImages(base = '/') {
 
 function slugFromFile(file) {
   const path = String(file.history?.[0] || file.path || '').replace(/\\/g, '/');
-  const match = path.match(/\/posts\/([^/]+)\.(md|mdx)$/);
+  const match = path.match(/\/posts\/(?:en\/)?([^/]+)\.(md|mdx)$/);
   return match ? match[1] : '';
 }

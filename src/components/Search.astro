@@ -1,20 +1,52 @@
-<div class="search-bar">
-  <button class="search mono" type="button" data-search-trigger aria-label="Поиск по постам">
-    <span>Поиск</span>
+---
+import { copy, searchPath, otherLocale, type Locale } from '../lib/i18n';
+import { url } from '../lib/paths';
+
+interface Props {
+  locale: Locale;
+  switchHref: string;
+}
+
+const { locale, switchHref } = Astro.props;
+const t = copy[locale];
+const other = otherLocale(locale);
+---
+
+<div
+  class="search-bar"
+  data-search-root
+  data-search-url={url(searchPath(locale))}
+  data-post-root={url(locale === 'en' ? 'en/posts/' : 'posts/')}
+  data-hint-start={t.searchHint}
+  data-hint-empty={t.searchEmpty}
+>
+  <a
+    class="lang mono"
+    href={switchHref}
+    hreflang={other}
+    lang={other}
+    aria-label={t.switchLabel}
+    title={t.switchLabel}
+    onclick="try{localStorage.setItem('blog-lang',this.getAttribute('hreflang'))}catch(e){}"
+  >
+    {t.switchShort}
+  </a>
+  <button class="search mono" type="button" data-search-trigger aria-label={t.searchLabel}>
+    <span>{t.search}</span>
     <span class="keys" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
   </button>
 </div>
 
 <div class="overlay" data-search hidden>
-  <div class="panel" role="dialog" aria-modal="true" aria-label="Поиск по постам">
+  <div class="panel" role="dialog" aria-modal="true" aria-label={t.searchLabel}>
     <input
       class="query"
       type="search"
       data-search-input
-      placeholder="Название или фрагмент статьи…"
+      placeholder={t.searchPlaceholder}
       autocomplete="off"
     />
-    <p class="hint mono" data-search-hint>Начните вводить запрос</p>
+    <p class="hint mono" data-search-hint>{t.searchHint}</p>
     <ul class="results" data-search-results></ul>
   </div>
 </div>
@@ -23,6 +55,12 @@
   import { url } from '../lib/paths';
 
   type Hit = { id: string; title: string; excerpt: string; date: string; href: string | null };
+
+  const root = document.querySelector<HTMLElement>('[data-search-root]');
+  const searchUrl = root?.dataset.searchUrl ?? url('search.json');
+  const postRoot = root?.dataset.postRoot ?? url('posts/');
+  const hintStart = root?.dataset.hintStart ?? '';
+  const hintEmpty = root?.dataset.hintEmpty ?? '';
 
   const overlay = document.querySelector<HTMLElement>('[data-search]');
   const input = document.querySelector<HTMLInputElement>('[data-search-input]');
@@ -36,7 +74,7 @@
   async function loadIndex() {
     if (loaded) return;
     loaded = true;
-    const res = await fetch(url('search.json'));
+    const res = await fetch(searchUrl);
     index = await res.json();
   }
 
@@ -61,7 +99,7 @@
     const query = q.trim().toLowerCase();
     if (!query) {
       results.innerHTML = '';
-      hint.textContent = 'Начните вводить запрос';
+      hint.textContent = hintStart;
       hint.hidden = false;
       return;
     }
@@ -72,11 +110,11 @@
       )
       .slice(0, 8);
     hint.hidden = hits.length > 0;
-    hint.textContent = 'Ничего не найдено';
+    hint.textContent = hintEmpty;
     results.innerHTML = hits
       .map(
         (p) =>
-          `<li><a href="${p.href ?? url(`posts/${p.id}/`)}"${p.href ? ' target="_blank" rel="noopener noreferrer"' : ''}><span class="t">${escapeHtml(p.title)}</span><span class="e">${escapeHtml(p.excerpt)}</span></a></li>`,
+          `<li><a href="${p.href ?? postRoot + p.id + '/'}"${p.href ? ' target="_blank" rel="noopener noreferrer"' : ''}><span class="t">${escapeHtml(p.title)}</span><span class="e">${escapeHtml(p.excerpt)}</span></a></li>`,
       )
       .join('');
   }
@@ -107,6 +145,27 @@
     padding: 22px 22px 0;
     display: flex;
     justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .lang {
+    display: flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    color: var(--fg-dim);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    transition:
+      border-color 0.15s,
+      color 0.15s;
+  }
+
+  .lang:hover {
+    border-color: #fff;
+    color: var(--fg);
   }
 
   .search {

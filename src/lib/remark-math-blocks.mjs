@@ -3,21 +3,24 @@ import { visit } from 'unist-util-visit';
 const INNER = new Set(['condition', 'method', 'solution', 'answer']);
 
 /** Opt-in flags: [def] **Title** or ![def] **Title** */
-const FLAGS = {
-  def: { kind: 'definition', kicker: 'Определение' },
-  definition: { kind: 'definition', kicker: 'Определение' },
-  thm: { kind: 'theorem', kicker: 'Теорема' },
-  theorem: { kind: 'theorem', kicker: 'Теорема' },
-  lem: { kind: 'lemma', kicker: 'Лемма' },
-  lemma: { kind: 'lemma', kicker: 'Лемма' },
-  cor: { kind: 'corollary', kicker: 'Следствие' },
-  prop: { kind: 'proposition', kicker: 'Предложение' },
-  ex: { kind: 'example', kicker: 'Пример' },
-  example: { kind: 'example', kicker: 'Пример' },
-  proof: { kind: 'proof', kicker: 'Доказательство' },
-  note: { kind: 'remark', kicker: 'Замечание' },
-  remark: { kind: 'remark', kicker: 'Замечание' },
-};
+function flagsFor(en) {
+  const k = (ru, label) => (en ? label : ru);
+  return {
+    def: { kind: 'definition', kicker: k('Определение', 'Definition') },
+    definition: { kind: 'definition', kicker: k('Определение', 'Definition') },
+    thm: { kind: 'theorem', kicker: k('Теорема', 'Theorem') },
+    theorem: { kind: 'theorem', kicker: k('Теорема', 'Theorem') },
+    lem: { kind: 'lemma', kicker: k('Лемма', 'Lemma') },
+    lemma: { kind: 'lemma', kicker: k('Лемма', 'Lemma') },
+    cor: { kind: 'corollary', kicker: k('Следствие', 'Corollary') },
+    prop: { kind: 'proposition', kicker: k('Предложение', 'Proposition') },
+    ex: { kind: 'example', kicker: k('Пример', 'Example') },
+    example: { kind: 'example', kicker: k('Пример', 'Example') },
+    proof: { kind: 'proof', kicker: k('Доказательство', 'Proof') },
+    note: { kind: 'remark', kicker: k('Замечание', 'Remark') },
+    remark: { kind: 'remark', kicker: k('Замечание', 'Remark') },
+  };
+}
 
 const RULES = [
   { re: /^доказательство(?=[\s.:—–-]|$)/i, kind: 'proof', kicker: 'Доказательство' },
@@ -36,17 +39,42 @@ const RULES = [
   { re: /^ответ(?=[\s.:—–-]|$)/i, kind: 'answer', kicker: 'Ответ' },
 ];
 
+const EN_RULES = [
+  { re: /^proof(?=[\s.:—–-]|$)/i, kind: 'proof', kicker: 'Proof' },
+  { re: /^definition(?=[\s.:—–-]|$)/i, kind: 'definition', kicker: 'Definition' },
+  { re: /^theorem(?=[\s.:—–-]|$)/i, kind: 'theorem', kicker: 'Theorem' },
+  { re: /^lemma(?=[\s.:—–-]|$)/i, kind: 'lemma', kicker: 'Lemma' },
+  { re: /^corollary(?=[\s.:—–-]|$)/i, kind: 'corollary', kicker: 'Corollary' },
+  { re: /^proposition(?=[\s.:—–-]|$)/i, kind: 'proposition', kicker: 'Proposition' },
+  { re: /^statement(?=[\s.:—–-]|$)/i, kind: 'theorem', kicker: 'Statement' },
+  { re: /^example(?=[\s.:—–-]|$)/i, kind: 'example', kicker: 'Example' },
+  { re: /^problem(?=[\s.:—–-]|$)/i, kind: 'problem', kicker: 'Problem' },
+  { re: /^remark(?=[\s.:—–-]|$)/i, kind: 'remark', kicker: 'Remark' },
+  { re: /^condition(?=[\s.:—–-]|$)/i, kind: 'condition', kicker: 'Condition' },
+  { re: /^method(?:\s+of\s+solution)?(?=[\s.:—–-]|$)/i, kind: 'method', kicker: 'Method' },
+  { re: /^solution(?=[\s.:—–-]|$)/i, kind: 'solution', kicker: 'Solution' },
+  { re: /^answer(?=[\s.:—–-]|$)/i, kind: 'answer', kicker: 'Answer' },
+];
+
+function dictionary(lang) {
+  const en = lang === 'en';
+  return { flags: flagsFor(en), rules: en ? EN_RULES : RULES };
+}
+
 /**
  * Wrap labeled paragraphs into callout asides.
  * Definitions need an explicit label or [def] / ![def] flag — never bare bold.
+ * `posts/en/` uses English kickers.
  */
 export function remarkMathBlocks() {
-  return (tree) => {
-    wrapChildren(tree);
+  return (tree, file) => {
+    const path = String(file?.history?.[0] || file?.path || '').replace(/\\/g, '/');
+    const lang = /\/posts\/en\//.test(path) ? 'en' : 'ru';
+    wrapChildren(tree, dictionary(lang));
   };
 }
 
-function wrapChildren(parent) {
+function wrapChildren(parent, dict) {
   if (!parent.children?.length) return;
 
   const out = [];
@@ -66,7 +94,7 @@ function wrapChildren(parent) {
       continue;
     }
 
-    const info = classify(node);
+    const info = classify(node, dict);
     if (!info) {
       // Images / code end a short callout (definition, theorem, …), but stay inside tasks.
       if (buf && buf.kind !== 'problem' && breaksCallout(node)) {
@@ -125,10 +153,10 @@ function startBuffer(info, node, assign) {
   assign(buf);
 }
 
-function classify(node) {
+function classify(node, dict) {
   if (node.type !== 'paragraph' || !node.children?.length) return null;
 
-  const flagged = classifyFlag(node);
+  const flagged = classifyFlag(node, dict);
   if (flagged) return flagged;
 
   let i = skipSpace(node.children, 0);
@@ -141,7 +169,7 @@ function classify(node) {
   const trailing = node.children.slice(i + 1);
   const onlyStrong = isBlankTrail(trailing);
 
-  for (const rule of RULES) {
+  for (const rule of dict.rules) {
     const match = raw.match(rule.re);
     if (!match) continue;
     return {
@@ -160,7 +188,7 @@ function classify(node) {
  * ![def] **Title**
  * **[def] Title**
  */
-function classifyFlag(node) {
+function classifyFlag(node, dict) {
   const kids = node.children;
   let i = skipSpace(kids, 0);
   if (i >= kids.length) return null;
@@ -169,7 +197,7 @@ function classifyFlag(node) {
 
   // ![def]
   if (first.type === 'image') {
-    const meta = FLAGS[String(first.alt || '').trim().toLowerCase()];
+    const meta = dict.flags[String(first.alt || '').trim().toLowerCase()];
     if (!meta) return null;
     return titledFrom(kids, i + 1, meta);
   }
@@ -177,8 +205,8 @@ function classifyFlag(node) {
   // [def] or ![def] or ![def]() as text
   if (first.type === 'text') {
     const m = String(first.value).match(/^\s*!?\[([^\]]+)\](?:\(\s*\))?\s*/);
-    if (m && FLAGS[m[1].toLowerCase()]) {
-      const meta = FLAGS[m[1].toLowerCase()];
+    if (m && dict.flags[m[1].toLowerCase()]) {
+      const meta = dict.flags[m[1].toLowerCase()];
       const restText = String(first.value).slice(m[0].length);
       const rest = [];
       if (restText) rest.push({ type: 'text', value: restText });
@@ -191,8 +219,8 @@ function classifyFlag(node) {
   if (first.type === 'strong') {
     const raw = strongText(first).trim();
     const m = raw.match(/^\[([^\]]+)\]\s*/);
-    if (m && FLAGS[m[1].toLowerCase()]) {
-      const meta = FLAGS[m[1].toLowerCase()];
+    if (m && dict.flags[m[1].toLowerCase()]) {
+      const meta = dict.flags[m[1].toLowerCase()];
       const trailing = kids.slice(i + 1);
       return {
         kind: meta.kind,

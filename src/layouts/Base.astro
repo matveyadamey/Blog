@@ -4,7 +4,7 @@ import '@fontsource-variable/ibm-plex-sans';
 import '@fontsource-variable/onest';
 import '@fontsource-variable/jetbrains-mono';
 import Search from '../components/Search.astro';
-import { site } from '../site';
+import { copy, homePath, otherLocale, type Locale } from '../lib/i18n';
 import { url } from '../lib/paths';
 
 interface Props {
@@ -12,29 +12,79 @@ interface Props {
   description?: string;
   image?: string;
   type?: 'website' | 'article';
+  locale?: Locale;
+  /** Куда ведёт переключатель языка. */
+  switchPath?: string;
+  /** Парная страница. Если её нет, автоопределение язык не переключает. */
+  alternatePath?: string;
 }
 
 const {
   title,
-  description = site.tagline,
-  image,
+  locale = 'ru',
   type = 'website',
+  image,
 } = Astro.props;
 
+const t = copy[locale];
+const description = Astro.props.description ?? t.tagline;
+const other = otherLocale(locale);
+const switchHref = url(Astro.props.switchPath ?? homePath(other));
+const alternateHref = Astro.props.alternatePath ? url(Astro.props.alternatePath) : undefined;
+
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const alternateAbs = alternateHref ? new URL(alternateHref, Astro.site).href : undefined;
+const ruHref = locale === 'ru' ? canonical : alternateAbs;
+const enHref = locale === 'en' ? canonical : alternateAbs;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 ---
 
 <!doctype html>
-<html lang="ru">
+<html lang={locale} data-locale={locale} data-alt={alternateHref}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var alt = root.getAttribute('data-alt');
+        var locale = root.getAttribute('data-locale');
+        if (!alt || (locale !== 'ru' && locale !== 'en')) return;
+        var stored = null;
+        try {
+          stored = localStorage.getItem('blog-lang');
+        } catch (e) {}
+        if (stored !== 'ru' && stored !== 'en') stored = null;
+        var want = stored;
+        if (!want) {
+          var list =
+            navigator.languages && navigator.languages.length
+              ? navigator.languages
+              : [navigator.language || ''];
+          for (var i = 0; i < list.length; i++) {
+            var code = String(list[i] || '').toLowerCase().split('-')[0];
+            if (code === 'ru' || code === 'en') {
+              want = code;
+              break;
+            }
+          }
+          if (!want) want = 'en';
+        }
+        if (want !== locale) location.replace(alt);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {ruHref && <link rel="alternate" hreflang="ru" href={ruHref} />}
+    {enHref && <link rel="alternate" hreflang="en" href={enHref} />}
+    {ruHref && enHref && <link rel="alternate" hreflang="x-default" href={ruHref} />}
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <meta property="og:type" content={type} />
+    <meta property="og:locale" content={locale === 'ru' ? 'ru_RU' : 'en_US'} />
+    {alternateAbs && (
+      <meta property="og:locale:alternate" content={other === 'ru' ? 'ru_RU' : 'en_US'} />
+    )}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -42,7 +92,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
   </head>
   <body>
     <main>
-      <Search />
+      <Search locale={locale} switchHref={switchHref} />
       <slot />
     </main>
   </body>

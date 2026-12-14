@@ -2,7 +2,7 @@
 import Base from './Base.astro';
 import { url, postCover } from '../lib/paths';
 import { formatDate } from '../lib/date';
-import { site } from '../site';
+import { copy, homePath, postPath, postSlug, type Locale } from '../lib/i18n';
 import { tocHtml } from '../lib/toc-html.mjs';
 import { headingsFromMarkdown } from '../lib/remark-heading-labels.mjs';
 import 'katex/dist/katex.min.css';
@@ -19,16 +19,21 @@ interface Neighbor {
   data: { title: string };
 }
 
-const { post, headings, newer, older, minutes } = Astro.props as {
+const { post, headings, newer, older, minutes, locale = 'ru', switchPath, alternatePath } = Astro.props as {
   post: { id: string; body?: string; data: { title: string; date: Date; excerpt?: string; cover?: string } };
   headings: Heading[];
   newer: Neighbor | null;
   older: Neighbor | null;
   minutes: number;
+  locale?: Locale;
+  switchPath?: string;
+  alternatePath?: string;
 };
 
+const t = copy[locale];
+
 const { title, date, excerpt, cover } = post.data;
-const coverSrc = postCover(post.id, cover);
+const coverSrc = postCover(postSlug(post.id), cover);
 const parsed = headingsFromMarkdown(post.body ?? '');
 const tocSource = parsed.length ? parsed : headings;
 
@@ -43,17 +48,25 @@ for (const h of tocSource) {
 }
 ---
 
-<Base title={`${title} — ${site.name}`} description={excerpt} image={coverSrc} type="article">
+<Base
+  title={`${title} — ${t.name}`}
+  description={excerpt}
+  image={coverSrc}
+  type="article"
+  locale={locale}
+  switchPath={switchPath}
+  alternatePath={alternatePath}
+>
   <div class="progress" data-progress></div>
 
   <article class="wrap">
-    <a class="back mono" href={url()}>← Все посты</a>
+    <a class="back mono" href={url(homePath(locale))}>{t.allPosts}</a>
 
     <header class="post-head">
       <div class="meta mono">
-        <span class="hl">{formatDate(date)}</span>
+        <span class="hl">{formatDate(date, locale)}</span>
         <span class="sep">·</span>
-        <span>{minutes} мин</span>
+        <span>{minutes} {t.minute}</span>
       </div>
       <h1>{title}</h1>
     </header>
@@ -61,7 +74,7 @@ for (const h of tocSource) {
     {
       toc.length > 0 && (
         <details class="toc-mobile">
-          <summary class="mono">Содержание</summary>
+          <summary class="mono">{t.toc}</summary>
           <nav>
             {toc.map((t) => (
               <>
@@ -83,16 +96,16 @@ for (const h of tocSource) {
         <nav class="prevnext">
           {
             newer && (
-              <a class="pn newer" href={url(`posts/${newer.id}/`)}>
-                <span class="mono dir">↑ Следующий пост</span>
+              <a class="pn newer" href={url(postPath(locale, postSlug(newer.id)))}>
+                <span class="mono dir">{t.nextPost}</span>
                 <span class="pn-title">{newer.data.title}</span>
               </a>
             )
           }
           {
             older && (
-              <a class="pn older" href={url(`posts/${older.id}/`)}>
-                <span class="mono dir">Предыдущий пост ↓</span>
+              <a class="pn older" href={url(postPath(locale, postSlug(older.id)))}>
+                <span class="mono dir">{t.prevPost}</span>
                 <span class="pn-title">{older.data.title}</span>
               </a>
             )
@@ -103,7 +116,7 @@ for (const h of tocSource) {
       {
         toc.length > 0 && (
           <aside class="toc">
-            <div class="mono toc-title">Содержание</div>
+            <div class="mono toc-title">{t.toc}</div>
             <nav data-toc-nav>
               {toc.map((t) => (
                 <>
