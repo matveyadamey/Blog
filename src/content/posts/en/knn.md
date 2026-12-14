@@ -200,7 +200,7 @@ As an example, let's take the following illustration:
 
 We can notice that with 5 neighbors, by logic the white point should belong to the orange class, however there are more points of the blue class, and ordinary knn will choose in favor of it, paying no attention to the fact that the blue points are farther away than the orange ones.
 
-**Adding weights** inversely proportional to the distance, when counting classes, helps solve this. I.e., the smaller the distance, the greater this object's weight.
+This is helped by **adding weights** inversely proportional to the distance, when counting classes. That is, the smaller the distance, the greater this object's weight.
 
 [def] **Kernel**
 

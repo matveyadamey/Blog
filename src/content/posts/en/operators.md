@@ -58,7 +58,7 @@ $$
 
 - Each eigenvalue $\lambda_{i}$ must be a root of the minimal polynomial.
 
-**Cayley–Hamilton theorem**  
+**Theorem. Cayley–Hamilton**  
 
 For every linear operator $\varphi$ one has:  
 
@@ -74,7 +74,7 @@ Since for any projection $Im \pi \oplus \ker (\pi)=V$, its eigenvalues are 0 and
 
 ### Diagonalizability of an operator
 
-**Definition of a diagonalizable operator**  
+**Definition.** Diagonalizable operator  
 
 An operator $\varphi \in{End}_{\mathbb{F}}(V)$ is called **diagonalizable** if:  
 
@@ -184,7 +184,7 @@ $$
 A=\begin{pmatrix}-21 & 75 \\ -10 & 34 \end{pmatrix}
 $$
 
-**Solution plan:**  
+**Plan:**  
 
 - Find the eigendecomposition of the matrix $A=UDU^{-1}$.
 
@@ -366,7 +366,7 @@ $$
 B^{′}=C^{*} BC
 $$
 
-**Proof idea:** the main thing to remember is that $[x]_{e}=C[x]_{e^{′}}$ and $\beta(x,y)={\bar{[x]_{e}}}^{T} B[y]_{e^{′}}$; the rest is just substitution
+**Idea of the proof:** the main thing to remember is that $[x]_{e}=C[x]_{e^{′}}$ and $\beta(x,y)={\bar{[x]_{e}}}^{T} B[y]_{e^{′}}$; the rest is just substitution
 
 ### Hermitian forms
 
@@ -394,7 +394,7 @@ $$
 
 A sesquilinear form $\beta$ is Hermitian $\iff$ in any basis its matrix is **Hermitian**
 
-**Proof idea:** use the relation between the form and its matrix, and also ${\bar{[x]}}^{T} B[y]=\bar{{\bar{[y]}}^{T} B[x]}$
+**Idea of the proof:** use the relation between the form and its matrix, and also ${\bar{[x]}}^{T} B[y]=\bar{{\bar{[y]}}^{T} B[x]}$
 
 - From a Hermitian form one can, in the same way as from a bilinear form, construct a quadratic form, and moreover it takes only real values
 
@@ -412,7 +412,7 @@ $$
 \beta(u,v)=\frac{1}{4}(Q_{\beta}(u+v))-Q_{\beta}(u-v)-iQ_{\beta}(u+iv)+iQ_{\beta}(u-iv))
 $$
 
-**Proof idea:** expand the right-hand side by linearity
+**Idea of the proof:** expand the right-hand side by linearity
 
 [def] **Positive definite Hermitian form**  
 
@@ -446,7 +446,7 @@ $$
 
 In an orthonormal basis the matrix of the adjoint operator is obtained from the matrix of the original operator by transposition (in the Euclidean case) or by Hermitian conjugation (in the Hermitian case)
 
-**Proof idea:** define the adjoint operator by its matrix $A^{*}$ in an ONB, recall that the inner product has become the standard one, and check the adjoint relation by substitution
+**Idea of the proof:** define the adjoint operator by its matrix $A^{*}$ in an ONB, recall that the inner product has become the standard one, and check the adjoint relation by substitution
 
 [def] **Self-adjoint / Hermitian operator**  
 
@@ -512,7 +512,7 @@ $$
 \phi=A+iB
 $$
 
-**Proof idea:** $A:=\frac{\phi+\phi^{*}2}{} B:=\frac{\phi-\phi^{*}2i}{}$
+**Idea of the proof:** $A:=\frac{\phi+\phi^{*}2}{} B:=\frac{\phi-\phi^{*}2i}{}$
 
 [def] **Orthogonality of the eigenspaces of a normal operator**  
 
@@ -524,7 +524,7 @@ $$
 v \in E_{\phi}(\lambda),w \in E_{\phi}(\mu)(v,w)=0
 $$
 
-**Proof idea:** express $(\phi v,w)$ in two ways and subtract them
+**Idea of the proof:** express $(\phi v,w)$ in two ways and subtract them
 
 [def] **Diagonalizability of a normal operator**  
 
@@ -670,7 +670,7 @@ Then there exists an orthonormal basis in which the matrix of $\phi$ has block-d
 
 $(1),(-1),\begin{pmatrix} cos \alpha_{i} & -sin \alpha_{i} \\ sin \alpha_{i} & cos \alpha_{i}\end{pmatrix}$
 
-**Proof idea:** while there is a real spectrum, we inductively split into a direct sum of the span of an eigenvector and its orthogonal complement; these spaces are invariant, and then there remain two-dimensional $\phi$-invariant spaces with empty real spectrum, on which the operator is a rotation
+**Idea of the proof:** while there is a real spectrum, we inductively split into a direct sum of the span of an eigenvector and its orthogonal complement; these spaces are invariant, and then there remain two-dimensional $\phi$-invariant spaces with empty real spectrum, on which the operator is a rotation
 
 [def] **Description of transitions between orthonormal bases**  
 
@@ -716,13 +716,13 @@ An operator $\varphi \in End(V)$ is called positive if it:
 
 All eigenvalues of a positive operator are nonnegative  
 
-**Proof idea:** v is an eigenvector, $(\phi v,v)\geq0$ $\lambda(v,v)=\phi(v,v)$
+**Idea of the proof:** v is an eigenvector, $(\phi v,v)\geq0$ $\lambda(v,v)=\phi(v,v)$
 
 **Positivity of the operator $\phi^{*}\phi$:**  
 
 $\phi \in End(V)$ is an arbitrary operator. Then the operator $\phi^{*}\phi$ is positive
 
-**Proof idea:** $(\phi^{*}\phi v,v)=(\phi v,\phi v)=||\phi v||^{2}$ 
+**Idea of the proof:** $(\phi^{*}\phi v,v)=(\phi v,\phi v)=||\phi v||^{2}$ 
 
 [def] **Representation of a positive operator in the form $\psi^{*}\psi$**  
 
@@ -732,7 +732,7 @@ $$
 \phi=\psi^{*}\psi
 $$
 
-**Proof idea:** define $\psi=\sqrt{√\phi}$ as  $\sqrt{√\phi} e_{i}=\sqrt{√\lambda_{i}} e_{i}$  on an ONB of eigenvectors
+**Idea of the proof:** define $\psi=\sqrt{√\phi}$ as  $\sqrt{√\phi} e_{i}=\sqrt{√\lambda_{i}} e_{i}$  on an ONB of eigenvectors
 
 [def] **How to specify a positive operator**  
 
